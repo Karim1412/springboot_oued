@@ -1,0 +1,46 @@
+name: oued-${OUED_INSTANCE:?Lancez java tools/Oued.java --init}
+services:
+  # Le cookie Erlang doit rester privé et appartenir au compte du courtier.
+  # Ce conteneur court corrige aussi les droits si Docker Desktop reprend le volume.
+  permissions:
+    image: rabbitmq:4-management
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cd /var/lib/rabbitmq
+        chown rabbitmq:rabbitmq .
+        chmod 700 .
+        if [ -f .erlang.cookie ]; then
+          chown rabbitmq:rabbitmq .erlang.cookie
+          chmod 600 .erlang.cookie
+        fi
+    volumes:
+      - broker:/var/lib/rabbitmq
+    network_mode: none
+
+  rabbit:
+    image: rabbitmq:4-management
+    hostname: oued-broker
+    user: rabbitmq
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-oued}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?RABBIT_PASSWORD manquant}
+    ports:
+      - "127.0.0.1:${RABBIT_PORT:-27673}:5672"
+      - "127.0.0.1:27674:15672"
+    volumes:
+      - broker:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 8s
+      timeout: 6s
+      retries: 15
+      start_period: 25s
+
+volumes:
+  broker:
+

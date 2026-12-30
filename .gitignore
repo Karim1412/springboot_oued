@@ -1,0 +1,38 @@
+**/target/
+.idea/
+*.iml
+.env*
+data/
+logs/
+*.log
+**/__pycache__/
+node_modules/
+*.zip
+.DS_Store
+# Local startup scripts
+*.bat
+
+# Local configuration
+.env*
+data/
+logs/
+COMPTES.txt
+
+# Local databases
+*.mv.db
+*.trace.db
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Maven
+**/target/
+
+# Frontend dependencies
+node_modules/
+
+# Temporary files
+*.log
+*.zip
